@@ -1,0 +1,23 @@
+2025-10-13 00:39:14 | INFO     | root | Logging initialized. Log file: run/run-7/training_20251013_003914.log
+2025-10-13 00:39:14 | INFO     | root | ================================================================================
+2025-10-13 00:39:14 | INFO     | root | ================================================================================
+2025-10-13 00:39:14 | INFO     | root | Starting new training run: run-7
+2025-10-13 00:39:14 | INFO     | root | Full path: /storage/ice1/5/7/nvasan7/WALDO/finetune/run/run-7
+2025-10-13 00:39:14 | INFO     | root | ================================================================================
+2025-10-13 00:39:14 | INFO     | root | Arguments: Namespace(data_dir='/home/hice1/nvasan7/.cache/kagglehub/datasets/paulchambaz/google-street-view/versions/1/dataset', csv_path='/home/hice1/nvasan7/scratch/WALDO/finetune/gsv_10k_cleaned.csv', output_dir='./run', model_name='Qwen/Qwen2.5-VL-7B-Instruct', use_lora=True, lora_r=16, lora_alpha=32, lora_dropout=0.05, curriculum=True, train_batch_size=1, eval_batch_size=2, gradient_accumulation_steps=32, learning_rate=0.0002, weight_decay=0.01, max_grad_norm=1.0, warmup_ratio=0.1, stage1_epochs=2, stage2_epochs=2, stage3_epochs=2, stage4_epochs=0, val_split=0.1, seed=42, num_workers=2, n_gpu=1, fp16=True)
+2025-10-13 00:39:14 | INFO     | root | Configuration saved to: run/run-7/config.json
+2025-10-13 00:39:14 | INFO     | root | Loading data from /home/hice1/nvasan7/scratch/WALDO/finetune/gsv_10k_cleaned.csv
+2025-10-13 00:39:14 | INFO     | root | Total samples: 10000
+2025-10-13 00:39:14 | INFO     | root | 
+Locatability distribution:
+2025-10-13 00:39:14 | INFO     | root | locatability_value
+easy      5035
+medium    3304
+hard      1661
+Name: count, dtype: int64
+2025-10-13 00:39:14 | INFO     | root | Easy: 5035
+2025-10-13 00:39:14 | INFO     | root | Medium: 3304
+2025-10-13 00:39:14 | INFO     | root | Hard: 1661
+2025-10-13 00:39:14 | INFO     | root | Initializing model: Qwen/Qwen2.5-VL-7B-Instruct
+2025-10-13 00:39:14 | INFO     | model | Loading AutoProcessor from Qwen/Qwen2.5-VL-7B-Instruct
+2025-10-13 00:39:15 | INFO     | model | Loading Qwen2.5-VL model from Qwen/Qwen2.5-VL-7B-Instruct
