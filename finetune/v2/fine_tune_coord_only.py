@@ -35,7 +35,7 @@ from datasets import load_from_disk
 # Redirect pringint to a log file
 import sys
 from datetime import datetime
-log_path = "/home/hice1/nvasan7/scratch/WALDO/finetune/v2/training_log.txt"
+log_path = "/home/hice1/nvasan7/scratch/WALDO/finetune/v2/training_log_test.txt"
 original_stdout = sys.stdout
 sys.stdout = open(log_path, "w")
 sys.stderr = sys.stdout
@@ -269,7 +269,7 @@ def compute_metrics(pred):
         if idx % 50 == 0:
             torch.cuda.empty_cache()
             gc.collect()
-            logger.info(f"Processed {idx}/{len(eval_dataset)} samples")
+            logger.info(f"Processed {idx}/{len(max_samples)} samples")
         
         try:
             sample = eval_dataset[idx]
@@ -462,8 +462,8 @@ model = AutoModelForImageTextToText.from_pretrained(
 generation_config = GenerationConfig(
     max_new_tokens=30,
     num_beams=1,
-    do_sample=False, 
-    temperature=0.7
+    do_sample=False
+    # temperature=0.7
 )
 
 peft_config = LoraConfig(
@@ -480,6 +480,27 @@ peft_config = LoraConfig(
 model = get_peft_model(model, peft_config)
 model.generation_config = generation_config
 
+# define test mode
+TEST_MODE = True  
+
+if TEST_MODE:
+    TRAIN_SAMPLES = 100
+    EVAL_SAMPLES = 20
+    NUM_EPOCHS = 1
+    DIFFICULTY_LEVELS = ["easy"]
+    logger.info("=" * 70)
+    logger.info("⚠️  TEST MODE ENABLED")
+    logger.info(f"   Training: {TRAIN_SAMPLES} samples per stage")
+    logger.info(f"   Evaluation: {EVAL_SAMPLES} samples")
+    logger.info(f"   Epochs: {NUM_EPOCHS}")
+    logger.info(f"   Stages: {DIFFICULTY_LEVELS}")
+    logger.info("=" * 70)
+else:
+    TRAIN_SAMPLES = None  
+    EVAL_SAMPLES = None
+    DIFFICULTY_LEVELS = ["easy", "medium", "hard"]
+
+
 # Training arguments
 training_args = TrainingArguments(
     output_dir=save_dir,
@@ -487,11 +508,11 @@ training_args = TrainingArguments(
     per_device_eval_batch_size=2,      
     eval_accumulation_steps=1,         
     gradient_accumulation_steps=2,     #
-    num_train_epochs=3,
+    num_train_epochs=NUM_EPOCHS if TEST_MODE else 3,
     learning_rate=3e-5,
     lr_scheduler_type="cosine",
-    warmup_steps=100,
-    logging_steps=50,
+    warmup_steps=100 if not TEST_MODE else 10,
+    logging_steps=1 if TEST_MODE else 50,
     weight_decay = 0.01,
     save_strategy="epoch",
     eval_strategy="no",
@@ -516,7 +537,7 @@ trainer = Trainer(
 )
 
 # add callbacks
-trainer.add_callback(DebugCallback(freq=100, eval_idx=[0, 10, 25]))
+trainer.add_callback(DebugCallback(freq=100, eval_idx=[0, 3, 9]))
 trainer.add_callback(MemoryClearCallback())
 
 #### FOR TESTING ONLY - downsample ####
@@ -533,7 +554,7 @@ trainer.add_callback(MemoryClearCallback())
 # }
 
 # create progressive curriculum
-difficulty_levels = ["easy", "medium", "hard"]
+difficulty_levels = DIFFICULTY_LEVELS
 train_dfs = {
     l: train_df[train_df['locatability_value'] == l]
     for l in difficulty_levels
@@ -552,6 +573,7 @@ eval_dfs = {
 #     target_text = processor.tokenizer.decode(tokens[tokens != -100])
 #     print(f"Sample {i}: {target_text}")
 
+
 # training loop
 for i, level in enumerate(difficulty_levels):
     # get training datasets
@@ -559,6 +581,10 @@ for i, level in enumerate(difficulty_levels):
     # curr_eval = concatenate(eval_dfs, difficulty_levels[:i+1])
     curr_train_df = train_dfs[level]
     cumulative_eval_df = pd.concat([eval_dfs[l] for l in difficulty_levels[:i+1]])
+
+    if TEST_MODE:
+        curr_train_df = curr_train_df.head(TRAIN_SAMPLES)
+        cumulative_eval_df = cumulative_eval_df.head(EVAL_SAMPLES)
     
     curr_train = GeolocDataset(curr_train_df, processor)
     curr_eval = GeolocDataset(cumulative_eval_df, processor)
