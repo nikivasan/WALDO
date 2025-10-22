@@ -1,6 +1,4 @@
 import os
-os.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'
-
 import torch.distributed
 import torch.multiprocessing
 
@@ -8,6 +6,7 @@ import json
 import torch
 import numpy as np 
 import pandas as pd
+from tqdm import tqdm
 import gc
 from PIL import Image
 from sklearn.model_selection import train_test_split
@@ -264,101 +263,103 @@ def compute_metrics(pred):
     eval_dataset = trainer.eval_dataset
 
     max_samples = min(100, len(eval_dataset))
-    
+
     distances = []
     successful_parses = 0
-    
-    for idx in range(max_samples):
-        # Memory management
+
+    trainer.model.eval()
+
+    for idx in tqdm(range(max_samples), desc="Computing metrics"):
         if idx % 50 == 0:
             torch.cuda.empty_cache()
             gc.collect()
             logger.info(f"Processed {idx}/{len(eval_dataset)} samples")
-        
+
         try:
             sample = eval_dataset[idx]
-            image = Image.open(sample['image_path']).convert("RGB")
-            
-            conversation = [
-                {"role": "system", "content": [{"type": "text", "text": SYSTEM_PROMPT}]},
-                {"role": "user", "content": [
-                    {"type": "image", "image": image},
-                    {"type": "text", "text": USER_PROMPT}
-                ]}
-            ]
-            
-            # Generate
-            text_input = processor.apply_chat_template(
-                conversation,
-                tokenize=False,
-                add_generation_prompt=True
-            )
-            image_inputs, _ = process_vision_info(conversation)
-            model_inputs = processor(
-                text=[text_input],
-                images=image_inputs,
-                return_tensors="pt",
-            ).to(trainer.model.device)
-            
-            trainer.model.eval()
-            with torch.no_grad():
-                generated_ids = trainer.model.generate(
-                    **model_inputs, 
-                    max_new_tokens=30,  
-                    do_sample=False
-                )
-                trimmed_ids = [
-                    out_ids[len(in_ids):] for in_ids, out_ids in zip(model_inputs['input_ids'], generated_ids)
+            with Image.open(sample['image_path']).convert("RGB") as image:
+                conversation = [
+                    {"role": "system", "content": [{"type": "text", "text": SYSTEM_PROMPT}]},
+                    {"role": "user", "content": [
+                        {"type": "image", "image": image},
+                        {"type": "text", "text": USER_PROMPT}
+                    ]}
                 ]
-                output_text = processor.batch_decode(
-                    trimmed_ids,
-                    skip_special_tokens=True,
-                    clean_up_tokenization_spaces=False
-                )[0]
-            
-            # Parse coordinates
-            coord_pattern = r'\(?\s*([-+]?\d*\.\d+|\d+)\s*,\s*([-+]?\d*\.\d+|\d+)\s*\)?'
+                text_input = processor.apply_chat_template(
+                    conversation, tokenize=False, add_generation_prompt=True
+                )
+                image_inputs, _ = process_vision_info(conversation)
+                inputs = processor(
+                    text=[text_input],
+                    images=image_inputs,
+                    return_tensors="pt"
+                ).to("cuda" if torch.cuda.is_available() else "cpu")
+
+            try:
+                with torch.no_grad():
+                    generated_ids = trainer.model.generate(
+                        **inputs,
+                        max_new_tokens=30,
+                        do_sample=False,
+                        use_cache=False
+                    )
+                    output_text = processor.batch_decode(
+                        generated_ids[:, inputs["input_ids"].shape[1]:],
+                        skip_special_tokens=True
+                    )[0]
+            except Exception as e:
+                logger.error(f"Sample {idx} failed during generation: {e}")
+                distances.append(9999)
+                continue
+
+            torch.cuda.empty_cache()
+            gc.collect()
+
+            coord_pattern = r'\(?\s*([-+]?\d*\.?\d+)\s*,\s*([-+]?\d*\.?\d+)\s*\)?'
             match = re.search(coord_pattern, output_text)
-            
+
             if match:
                 pred_lat, pred_lon = float(match.group(1)), float(match.group(2))
                 true_lat, true_lon = sample['latitude'], sample['longitude']
-                
-                # Clamp predictions to valid ranges
+
                 pred_lat = max(-90, min(90, pred_lat))
                 pred_lon = max(-180, min(180, pred_lon))
-                
+
                 dist = haversine((pred_lat, pred_lon), (true_lat, true_lon))
                 distances.append(dist)
                 successful_parses += 1
-                
-                if idx < 3:  # Log first 3 predictions
+
+                if idx < 3:
                     logger.info(f"Sample {idx}: Predicted ({pred_lat:.6f}, {pred_lon:.6f}) | "
                                 f"True ({true_lat:.6f}, {true_lon:.6f}) | Distance: {dist:.2f} km")
             else:
                 logger.warning(f"Sample {idx}: Failed to parse coordinates from: {output_text}")
-                distances.append(9999)  
-                
+                distances.append(9999)
+
         except Exception as e:
             logger.error(f"Sample {idx} failed: {e}")
             distances.append(9999)
-    
+
+        del inputs, image_inputs, generated_ids
+        torch.cuda.empty_cache()
+        gc.collect()
+
     if not distances:
         return {"error": 1.0}
-    
+
     sorted_distances = sorted(distances)
     valid_distances = [d for d in distances if d < 9999]
-    
+
     metrics = {
         "eval_avg_dist_km": sum(distances) / len(distances),
         "eval_median_dist_km": sorted_distances[len(sorted_distances) // 2],
         "eval_successful_parses": successful_parses / len(distances),
     }
-    
+
     if valid_distances:
         metrics["eval_avg_valid_dist_km"] = sum(valid_distances) / len(valid_distances)
         metrics["eval_median_valid_dist_km"] = sorted(valid_distances)[len(valid_distances) // 2]
-    
+
     logger.info(f"Evaluation metrics: {metrics}")
     return metrics
 
@@ -513,8 +514,8 @@ model.generation_config = generation_config
 # Training arguments
 training_args = TrainingArguments(
     output_dir=save_dir,
-    per_device_train_batch_size=4,     
-    per_device_eval_batch_size=2,      
+    per_device_train_batch_size=8,     
+    per_device_eval_batch_size=64,      
     eval_accumulation_steps=1,         
     gradient_accumulation_steps=2,     
     num_train_epochs=3,
@@ -526,11 +527,14 @@ training_args = TrainingArguments(
     save_strategy="epoch",
     eval_strategy="no",
     bf16=True,           
-    fp16=False,             
+    fp16=False,
+    prediction_loss_only=True,
+    ddp_find_unused_parameters=False,
     save_total_limit=2,
     remove_unused_columns=False,
-    prediction_loss_only=False,
     report_to="none",
+    dataloader_pin_memory=False,
+    dataloader_num_workers=0,
     #hub_model_id="nikivasan/qwen2_gsv_coords_only"
 )
 
@@ -608,11 +612,22 @@ for i, level in enumerate(difficulty_levels):
     trainer.args.logging_strategy = "epoch"
     trainer.train()
 
+
     # validation metrics
     logger.info(f"Evaluating {level} stage...")
     try:
-        metrics = trainer.evaluate()
-        logger.info(f"Stage {level} metrics: {metrics}")
+        output = trainer.predict(eval_dataset)
+        logger.info(f"Prediction output fields: {output}")
+        
+        if trainer.compute_metrics is not None:
+            metrics = trainer.compute_metrics(EvalPrediction(
+                predictions=output.predictions,
+                label_ids=output.label_ids
+            ))
+            logger.info(f"Stage {level} metrics: {metrics}")
+        else:
+            logger.warning("compute_metrics is None, skipping metrics calculation.")
+            
     except RuntimeError as e:
         logger.error(f"Evaluation failed: {e}")
         logger.info("Continuing without metrics...")
@@ -621,7 +636,9 @@ for i, level in enumerate(difficulty_levels):
     trainer.save_model(os.path.join(save_dir, f"{level}_checkpoint"))
     logger.info(f"Model saved to {os.path.join(save_dir, f'{level}_checkpoint')}")
 
-    try:
-        trainer.push_to_hub(commit_message=f"Checkpoint after training stage {level}")
-    except Exception as e:
-        logger.warning(f"Failed to push to hub: {e}")
+    #try:
+    #    trainer.push_to_hub(commit_message=f"Checkpoint after training stage {level}")
+    #except Exception as e:
+    #    logger.warning(f"Failed to push to hub: {e}")
+    
+torch.distributed.destroy_process_group()
