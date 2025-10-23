@@ -360,7 +360,7 @@ trainer = WeightedTokenLossTrainer(
 
 logger.info(f"Starting fine-tuning at {datetime.now()}")
 
-Curriculum Training Loop
+# Curriculum Training Loop
 difficulty_levels = ["easy", "medium", "hard"]
 train_dfs = {l: train_df[train_df["locatability_value"] == l] for l in difficulty_levels}
 eval_dfs = {l: eval_df[eval_df["locatability_value"] == l] for l in difficulty_levels}
