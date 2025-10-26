@@ -18,6 +18,8 @@ from transformers import (
     BitsAndBytesConfig,
     TrainingArguments,
     Trainer,
+    TrainerCallback,
+    AutoTokenizer,
 )
 from peft import LoraConfig, get_peft_model, TaskType
 from qwen_vl_utils import process_vision_info
@@ -29,9 +31,9 @@ USER_PROMPT = """Where was this image taken? Please provide only the GPS coordin
 
 # Paths and Setup
 model_id = "Qwen/Qwen2.5-VL-7B-Instruct"
-csv_path = "/storage/home/hcoda1/8/wstevens35/GeoRAG/datasets/gsv_10k_localized/gsv_10k_cleaned.csv"
+csv_path = "/storage/home/hcoda1/8/wstevens35/Desktop/GeoRAG/datasets/gsv_10k_localized/gsv_10k_cleaned.csv"
 image_dir = "/storage/home/hcoda1/8/wstevens35/scratch/gsv_10k_images/dataset"
-save_dir = "/storage/home/hcoda1/8/wstevens35/scratch/qwen2_gsv_checkpoints/run_h200_20251023_customloss"
+save_dir = "/storage/home/hcoda1/8/wstevens35/scratch/qwen2_gsv_checkpoints/run_h200_20251024_customloss"
 os.makedirs(save_dir, exist_ok=True)
 
 log_path = f"{save_dir}/training_log.txt"
@@ -40,8 +42,14 @@ sys.stderr = sys.stdout
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
+logger.info("Loading tokenizr...")
+tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
+
+
 logger.info("Loading processor...")
 processor = AutoProcessor.from_pretrained(model_id, use_fast=False)
+processor.tokenizer = tokenizer
 
 logger.info("Reading CSV...")
 df = pd.read_csv(csv_path)
@@ -146,106 +154,150 @@ class WeightedTokenLossTrainer(Trainer):
             image_grid_thw=inputs["image_grid_thw"],
             labels=inputs["labels"]
         )
-
+    
         logits = outputs.logits  # [B, T, V]
         labels = inputs["labels"]
-
+    
+        # Shifted for causal LM
         shift_logits = logits[..., :-1, :].contiguous()
         shift_labels = labels[..., 1:].contiguous()
-
-        # Get per-token weights
+    
+        # Weighted token-level loss
         weights = self.build_token_weights(shift_labels).to(logits.device)
-
-        # Print token weights for debug
-        #if self.state.global_step % 50 == 0:
-        #    print("Token weight samples:")
-        #    for idx in range(min(2, labels.shape[0])):  # only print 2 examples
-        #        toks = self.processing_class.tokenizer.convert_ids_to_tokens(labels[idx])
-        #        wts = weights[idx].tolist()
-        #        print(list(zip(toks, wts)))
-        
-
-        # Weighted token-level cross-entropy
-        loss_fct = torch.nn.CrossEntropyLoss(reduction="none")
-        loss = loss_fct(shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1))
-        weighted_loss = (loss * weights.view(-1)).sum() / weights.gt(0).sum()
+    
+        # Compute per-token loss (no reduction)
+        ce_loss_fct = torch.nn.CrossEntropyLoss(reduction="none")
+        per_token_loss = ce_loss_fct(
+            shift_logits.view(-1, shift_logits.size(-1)),
+            shift_labels.view(-1)
+        )
+    
+        # Weighted normalization: sum over valid tokens only
+        weighted_loss = (per_token_loss * weights.view(-1)).sum() / weights.sum().clamp(min=1e-8)
 
 
-        # Visualze some sample predictions to make sure its working
+        # Uncomment this if you want to visualize some predictions during training
+        '''
         with torch.no_grad():
             base_model = model.module if hasattr(model, "module") else model
-            preds = base_model.generate(
+            gen = base_model.generate(
                 input_ids=inputs["input_ids"],
                 attention_mask=inputs["attention_mask"],
                 pixel_values=inputs["pixel_values"],
                 image_grid_thw=inputs["image_grid_thw"],
                 max_new_tokens=32,
+                eos_token_id=self.processing_class.tokenizer.convert_tokens_to_ids(")"),
             )
-            input_ids = inputs["input_ids"]
-            pred_texts = self.processing_class.batch_decode(
-                [p[len(inp):] for inp, p in zip(input_ids, preds)],
-                skip_special_tokens=True
-            )
-            label_texts = []
-            for label_ids in inputs["labels"]:
-                label_ids = [tid for tid in label_ids if tid != -100]
-                text = self.processing_class.decode(label_ids, skip_special_tokens=True)
-                label_texts.append(text)
-            for i in range(len(pred_texts)):
-                logger.info(f"[Sample {i}] GT: {label_texts[i]} | Pred: {pred_texts[i]}")
-
+            preds = self.processing_class.batch_decode(gen, skip_special_tokens=True)
+    
+        # Extract lat/lon from predictions and ground truth
+        pred_coords, gt_coords = [], []
+        for i, text in enumerate(preds):
+            m1 = re.search(r"\(([-\d\.]+),\s*([-\d\.]+)\)", text)
+            if m1:
+                pred_coords.append((float(m1.group(1)), float(m1.group(2))))
+            else:
+                pred_coords.append((0.0, 0.0))  # fallback to neutral coordinate
+    
+            label_ids = inputs["labels"][i]
+            label_ids = [tid for tid in label_ids if tid != -100 and tid is not None]
+            label_text = self.processing_class.decode(label_ids, skip_special_tokens=True)
+            m2 = re.search(r"\(([-\d\.]+),\s*([-\d\.]+)\)", label_text)
+            if m2:
+                gt_coords.append((float(m2.group(1)), float(m2.group(2))))
+            else:
+                gt_coords.append((0.0, 0.0))
+    
+        def haversine_loss(preds, gts):
+            from math import radians, sin, cos, sqrt, atan2
+            total = 0.0
+            for (lat1, lon1), (lat2, lon2) in zip(preds, gts):
+                lat1, lon1, lat2, lon2 = map(radians, [lat1, lon1, lat2, lon2])
+                dlat, dlon = lat2 - lat1, lon2 - lon1
+                a = sin(dlat/2)**2 + cos(lat1) * cos(lat2) * sin(dlon/2)**2
+                total += 6371 * 2 * atan2(sqrt(a), sqrt(1 - a))  # km
+            return total / max(len(preds), 1)
+    
+        coord_loss = torch.tensor(haversine_loss(pred_coords, gt_coords), device=weighted_loss.device)
+    
+        # Combine losses
+        alpha = 0.05  # scale factor for coordinate-level supervision
+        total_loss = weighted_loss + alpha * coord_loss
+        '''
+        
         return (weighted_loss, outputs) if return_outputs else weighted_loss
 
 
     def build_token_weights(self, labels: torch.Tensor) -> torch.Tensor:
         weights = torch.ones_like(labels, dtype=torch.float)
         convert_id = self.processing_class.tokenizer.convert_ids_to_tokens
-
-        # Parse label tokens to assign weights
+    
         for i in range(labels.shape[0]):
-            for j in range(labels.shape[1]):
-                token_id = labels[i, j].item()
-                if token_id == -100:
+            tokens = [convert_id(tid.item()) if tid.item() != -100 else None for tid in labels[i]]
+            weights[i] = 0.5  # base weight for non-numeric tokens
+    
+            j = 0
+            while j < len(tokens):
+                tok = tokens[j]
+    
+                # Skip padding/masked tokens
+                if tok is None:
                     weights[i, j] = 0.0
+                    j += 1
                     continue
-
-                tok = convert_id(token_id)
-
-                # Ignore formatting symbols
+    
+                # Skip formatting things
                 if tok in ["(", ")", ","]:
                     weights[i, j] = 0.0
+                    j += 1
                     continue
-
-                # Big penalty for wrong hemisphere
-                if tok == "-":
-                    weights[i, j] = 5.0
-                    continue
-
-                # Float tokens
-                if re.match(r"^-?\d+\.\d+$", tok):
-                    number = tok.lstrip("-")
-                    int_part, dec_part = number.split(".")
-
-                    # Integer digits (high weighting, but caring about digits differently)
-                    for k, _ in enumerate(int_part):
-                        decay = min(0.2 * k, 0.8)
-                        weights[i, j] = max(weights[i, j], 3.5 * (1 - decay))
-
-                    # Decimal digits (special weighting to care more about tenths than hundreds)
-                    for k, _ in enumerate(dec_part):
-                        if k == 0:
-                            weight = 2.5
-                        elif k == 1:
-                            weight = 1.5
-                        elif k == 2:
-                            weight = 1.0
+    
+                # Detect a number
+                if tok == "-" or tok.isdigit():
+                    start = j
+                    end = j
+                    while end < len(tokens) and tokens[end] and (tokens[end].isdigit() or tokens[end] in [".", "-"]):
+                        end += 1
+    
+                    num_slice = tokens[start:end]
+                    num_str = "".join([t for t in num_slice if t is not None and t not in [",", "(", ")", " "]])
+                    try:
+                        float_val = float(num_str)
+                        abs_val_str = str(abs(float_val))
+    
+                        # Split digits before and after decimal
+                        if "." in abs_val_str:
+                            int_part, dec_part = abs_val_str.split(".")
                         else:
-                            weight = 0.5
-                        weights[i, j] = max(weights[i, j], weight)
-                else:
-                    # Lower weight for any other token
-                    weights[i, j] = 0.5
-
+                            int_part, dec_part = abs_val_str, ""
+    
+                        digit_weights = []
+                        for idx, d in enumerate(int_part[::-1]):  # reverse the list to order by ones, then tens, then hundreds.
+                            digit_weights.append(10 ** (len(int_part) - idx))
+                        for idx, d in enumerate(dec_part):
+                            digit_weights.append(10 ** -(idx + 1))
+    
+                        # Apply to token slice
+                        pos = 0
+                        for k in range(start, end):
+                            t = tokens[k]
+                            if t is None or not t.isdigit():
+                                weights[i, k] = 0.0 if t == "." else weights[i, k]  # decimal = 0, others = default
+                                continue
+                            if pos < len(digit_weights):
+                                weights[i, k] = digit_weights[pos]
+                                pos += 1
+    
+                    except:
+                        # fallback
+                        for k in range(start, end):
+                            weights[i, k] = 1.0
+    
+                    j = end
+                    continue
+    
+                j += 1
+    
         return weights
 
     def evaluate(self, eval_dataset=None, **kwargs):
@@ -288,6 +340,12 @@ class WeightedTokenLossTrainer(Trainer):
         logger.info(f"Evaluation metrics: {metrics}")
         results.update(metrics)
         return results
+
+
+class TrainingLossPrinterCallback(TrainerCallback):
+    def on_log(self, args, state, control, logs=None, **kwargs):
+        if logs is not None and "loss" in logs:
+            print(f"[Training step {state.global_step}] Training loss: {logs['loss']:.4f}")
 
 
 def haversine(p1, p2):
@@ -336,13 +394,12 @@ collator = GeoTextCollator(processor)
 
 args = TrainingArguments(
     output_dir=save_dir,
-    gradient_accumulation_steps=2,
     num_train_epochs=8,
     per_device_train_batch_size=8,
     per_device_eval_batch_size=32,
     learning_rate=3e-5,
     bf16=True,
-    logging_steps=50,
+    logging_steps=10,
     save_total_limit=2,
     report_to="none",
     ddp_find_unused_parameters=False,
@@ -356,6 +413,7 @@ trainer = WeightedTokenLossTrainer(
     eval_dataset=eval_dataset,
     data_collator=collator,
     processing_class=processor,
+    callbacks=[TrainingLossPrinterCallback()],
 )
 
 logger.info(f"Starting fine-tuning at {datetime.now()}")
@@ -389,7 +447,7 @@ for i, level in enumerate(difficulty_levels):
     # Train on this curriculum level
     trainer.train(resume_from_checkpoint=None)
 
-    # Evaluate and save checkpoint
+    # Evaluate + save checkpoint
     logger.info(f"Evaluating {level} stage...")
     metrics = trainer.evaluate()
     logger.info(f"Stage {level} evaluation metrics:\n{metrics}")
