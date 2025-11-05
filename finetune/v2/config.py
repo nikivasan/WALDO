@@ -15,8 +15,6 @@ os.makedirs(HOME_DIR, exist_ok=True)
 
 LOG_PATH = f"{HOME_DIR}/training_log.txt"
 
-HF_HUB_MODEL_ID = "nikivasan/qwen2_gsv_checkpoints"
-
 # ============================================================================
 # Training Configuration
 # ============================================================================
@@ -39,8 +37,8 @@ if TEST_MODE:
     SAVE_STEPS = 25
     DEBUG_CALLBACK_FREQ = 10
     REPORT_TO = []
-    PUSH_TO_HUB = False
-    HUB_STRATEGY = "end"
+    # PUSH_TO_HUB = False
+    # HUB_STRATEGY = "end"
 else:
     # Production settings
     TRAIN_SAMPLES = None  
@@ -54,8 +52,10 @@ else:
     SAVE_STEPS = 500
     DEBUG_CALLBACK_FREQ = 100
     REPORT_TO = []
-    PUSH_TO_HUB = True
-    HUB_STRATEGY = "end"
+    # PUSH_TO_HUB = False
+    # HUB_STRATEGY = "end"
+    # HF_HUB_MODEL_ID = "None"
+    # HF_HUB_MODEL_ID = "nikivasan/qwen2_gsv_checkpoints"
 
 
 # ============================================================================

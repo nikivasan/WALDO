@@ -20,7 +20,7 @@ from transformers import (
     AutoTokenizer,
     Trainer
 )
-from peft import LoraConfig, get_peft_model, TaskType
+from peft import LoraConfig, get_peft_model, TaskType, PeftModel
 
 
 from config import *
@@ -124,6 +124,7 @@ peft_cfg = LoraConfig(
     lora_dropout=LORA_DROPOUT,
     bias="none",
     task_type=TaskType.CAUSAL_LM,
+    # base_model_name_or_path="Qwen/Qwen2-VL-7B-Instruct"
 )
 model = get_peft_model(base_model, peft_cfg)
 
@@ -168,9 +169,9 @@ args = TrainingArguments(
     remove_unused_columns=False,
     report_to=REPORT_TO,
     gradient_checkpointing=GRADIENT_CHECKPOINTING,
-    push_to_hub=PUSH_TO_HUB,
-    hub_model_id=HF_HUB_MODEL_ID if PUSH_TO_HUB else None,
-    hub_strategy=HUB_STRATEGY,
+    # push_to_hub=PUSH_TO_HUB,
+    # hub_model_id=HF_HUB_MODEL_ID if PUSH_TO_HUB else None,
+    # hub_strategy=HUB_STRATEGY,
     save_strategy=SAVE_STRATEGY,
     save_total_limit=SAVE_TOTAL_LIMIT
 )
