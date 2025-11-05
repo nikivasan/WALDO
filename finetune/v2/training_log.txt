@@ -1,0 +1,258 @@
+INFO:__main__:Loading tokenizer...
+INFO:__main__:Loading processor...
+INFO:__main__:Reading CSV...
+INFO:__main__:Loaded 29448 samples.
+INFO:__main__:Loading model...
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:02<00:10,  2.65s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:05<00:08,  2.75s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:08<00:05,  2.78s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:11<00:02,  2.80s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:11<00:00,  1.94s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:11<00:00,  2.31s/it]
+INFO:__main__:======================================================================
+INFO:__main__:⚠️  TEST MODE ENABLED
+INFO:__main__:   Training: 100 samples per stage
+INFO:__main__:   Evaluation: 20 samples
+INFO:__main__:   Epochs: 2
+INFO:__main__:   Stages: ['easy', 'medium']
+INFO:__main__:======================================================================
+INFO:__main__:Sample training targets:
+INFO:__main__:Sample 0: (-33.276867, -64.873000)
+INFO:__main__:Sample 1: (-20.407518, -53.219152)
+INFO:__main__:Sample 2: (16.304528, 74.433099)
+INFO:__main__:Sample 3: (38.832504, 35.200171)
+INFO:__main__:Sample 4: (-19.762751, -54.359681)
+INFO:__main__:Starting fine-tuning at 2025-11-05 00:51:25.660907
+INFO:__main__:Starting stage 1/2: easy
+INFO:__main__:Training on 100 samples (easy), evaluating on 20
+  0%|          | 0/26 [00:00<?, ?it/s]  4%|▍         | 1/26 [00:03<01:21,  3.25s/it][Training step 1] Training loss: 15.1583
+                                              {'loss': 15.1583, 'grad_norm': 16.031774520874023, 'learning_rate': 0.0, 'epoch': 0.08}
+  4%|▍         | 1/26 [00:03<01:21,  3.25s/it]  8%|▊         | 2/26 [00:06<01:11,  3.00s/it][Training step 2] Training loss: 15.1335
+                                              {'loss': 15.1335, 'grad_norm': 16.119216918945312, 'learning_rate': 3e-06, 'epoch': 0.16}
+  8%|▊         | 2/26 [00:06<01:11,  3.00s/it] 12%|█▏        | 3/26 [00:08<01:06,  2.90s/it][Training step 3] Training loss: 15.0108
+                                              {'loss': 15.0108, 'grad_norm': 15.858576774597168, 'learning_rate': 6e-06, 'epoch': 0.24}
+ 12%|█▏        | 3/26 [00:08<01:06,  2.90s/it] 15%|█▌        | 4/26 [00:11<01:02,  2.86s/it][Training step 4] Training loss: 14.9106
+                                              {'loss': 14.9106, 'grad_norm': 15.748422622680664, 'learning_rate': 9e-06, 'epoch': 0.32}
+ 15%|█▌        | 4/26 [00:11<01:02,  2.86s/it] 19%|█▉        | 5/26 [00:14<00:59,  2.83s/it][Training step 5] Training loss: 14.9811
+                                              {'loss': 14.9811, 'grad_norm': 15.718932151794434, 'learning_rate': 1.2e-05, 'epoch': 0.4}
+ 19%|█▉        | 5/26 [00:14<00:59,  2.83s/it] 23%|██▎       | 6/26 [00:17<00:56,  2.81s/it][Training step 6] Training loss: 14.9063
+                                              {'loss': 14.9063, 'grad_norm': 15.97600269317627, 'learning_rate': 1.5e-05, 'epoch': 0.48}
+ 23%|██▎       | 6/26 [00:17<00:56,  2.81s/it] 27%|██▋       | 7/26 [00:19<00:53,  2.80s/it][Training step 7] Training loss: 14.5338
+                                              {'loss': 14.5338, 'grad_norm': 15.607171058654785, 'learning_rate': 1.8e-05, 'epoch': 0.56}
+ 27%|██▋       | 7/26 [00:19<00:53,  2.80s/it] 31%|███       | 8/26 [00:22<00:50,  2.79s/it][Training step 8] Training loss: 13.9720
+                                              {'loss': 13.972, 'grad_norm': 15.603676795959473, 'learning_rate': 2.1e-05, 'epoch': 0.64}
+ 31%|███       | 8/26 [00:22<00:50,  2.79s/it] 35%|███▍      | 9/26 [00:25<00:47,  2.78s/it][Training step 9] Training loss: 13.1614
+                                              {'loss': 13.1614, 'grad_norm': 15.948041915893555, 'learning_rate': 2.4e-05, 'epoch': 0.72}
+ 35%|███▍      | 9/26 [00:25<00:47,  2.78s/it]INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 10 - Prediction Sample (eval_idx=0) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (38.508509, 39.810193)
+INFO:callbacks:Predicted: (35.0682, -7.4195)
+INFO:callbacks:Distance:  4177.19 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 10 - Prediction Sample (eval_idx=1) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (9.143402, -0.571054)
+INFO:callbacks:Predicted: (29.5000, -98.4000)
+INFO:callbacks:Distance:  10254.81 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 10 - Prediction Sample (eval_idx=2) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (20.743615, -88.680211)
+INFO:callbacks:Predicted: (28.5619, -80.5793)
+INFO:callbacks:Distance:  1193.36 km
+INFO:callbacks:======================================================================
+
+ 38%|███▊      | 10/26 [00:31<00:58,  3.67s/it][Training step 10] Training loss: 12.1882
+                                               {'loss': 12.1882, 'grad_norm': 15.803099632263184, 'learning_rate': 2.7000000000000002e-05, 'epoch': 0.8}
+ 38%|███▊      | 10/26 [00:31<00:58,  3.67s/it] 42%|████▏     | 11/26 [00:33<00:50,  3.40s/it][Training step 11] Training loss: 11.0908
+                                               {'loss': 11.0908, 'grad_norm': 18.070972442626953, 'learning_rate': 3e-05, 'epoch': 0.88}
+ 42%|████▏     | 11/26 [00:33<00:50,  3.40s/it] 46%|████▌     | 12/26 [00:36<00:44,  3.21s/it][Training step 12] Training loss: 9.9770
+                                               {'loss': 9.977, 'grad_norm': 18.72490119934082, 'learning_rate': 2.8125e-05, 'epoch': 0.96}
+ 46%|████▌     | 12/26 [00:36<00:44,  3.21s/it] 50%|█████     | 13/26 [00:38<00:35,  2.73s/it][Training step 13] Training loss: 8.9749
+                                               {'loss': 8.9749, 'grad_norm': 19.29292106628418, 'learning_rate': 2.625e-05, 'epoch': 1.0}
+ 50%|█████     | 13/26 [00:38<00:35,  2.73s/it] 54%|█████▍    | 14/26 [00:42<00:39,  3.30s/it][Training step 14] Training loss: 8.1419
+                                               {'loss': 8.1419, 'grad_norm': 17.576675415039062, 'learning_rate': 2.4375e-05, 'epoch': 1.08}
+ 54%|█████▍    | 14/26 [00:42<00:39,  3.30s/it] 58%|█████▊    | 15/26 [00:45<00:34,  3.15s/it][Training step 15] Training loss: 7.1048
+                                               {'loss': 7.1048, 'grad_norm': 18.043853759765625, 'learning_rate': 2.25e-05, 'epoch': 1.16}
+ 58%|█████▊    | 15/26 [00:45<00:34,  3.15s/it] 62%|██████▏   | 16/26 [00:48<00:30,  3.04s/it][Training step 16] Training loss: 6.1869
+                                               {'loss': 6.1869, 'grad_norm': 17.51357078552246, 'learning_rate': 2.0625e-05, 'epoch': 1.24}
+ 62%|██████▏   | 16/26 [00:48<00:30,  3.04s/it] 65%|██████▌   | 17/26 [00:51<00:26,  2.97s/it][Training step 17] Training loss: 5.6256
+                                               {'loss': 5.6256, 'grad_norm': 16.831342697143555, 'learning_rate': 1.8750000000000002e-05, 'epoch': 1.32}
+ 65%|██████▌   | 17/26 [00:51<00:26,  2.97s/it] 69%|██████▉   | 18/26 [00:54<00:23,  2.91s/it][Training step 18] Training loss: 5.0835
+                                               {'loss': 5.0835, 'grad_norm': 16.053407669067383, 'learning_rate': 1.6875e-05, 'epoch': 1.4}
+ 69%|██████▉   | 18/26 [00:54<00:23,  2.91s/it] 73%|███████▎  | 19/26 [00:56<00:20,  2.88s/it][Training step 19] Training loss: 4.6929
+                                               {'loss': 4.6929, 'grad_norm': 13.6620454788208, 'learning_rate': 1.5e-05, 'epoch': 1.48}
+ 73%|███████▎  | 19/26 [00:56<00:20,  2.88s/it]INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 20 - Prediction Sample (eval_idx=0) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (38.508509, 39.810193)
+INFO:callbacks:Predicted: (35.0672, -7.4189)
+INFO:callbacks:Distance:  4177.17 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 20 - Prediction Sample (eval_idx=1) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (9.143402, -0.571054)
+INFO:callbacks:Predicted: (29.5000, -98.5000)
+INFO:callbacks:Distance:  10264.28 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 20 - Prediction Sample (eval_idx=2) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (20.743615, -88.680211)
+INFO:callbacks:Predicted: (28.5617, -80.5793)
+INFO:callbacks:Distance:  1193.35 km
+INFO:callbacks:======================================================================
+
+ 77%|███████▋  | 20/26 [01:02<00:22,  3.70s/it][Training step 20] Training loss: 4.5872
+                                               {'loss': 4.5872, 'grad_norm': 11.12197494506836, 'learning_rate': 1.3125e-05, 'epoch': 1.56}
+ 77%|███████▋  | 20/26 [01:02<00:22,  3.70s/it] 81%|████████  | 21/26 [01:05<00:17,  3.43s/it][Training step 21] Training loss: 3.8659
+                                               {'loss': 3.8659, 'grad_norm': 9.222363471984863, 'learning_rate': 1.125e-05, 'epoch': 1.64}
+ 81%|████████  | 21/26 [01:05<00:17,  3.43s/it] 85%|████████▍ | 22/26 [01:08<00:12,  3.24s/it][Training step 22] Training loss: 3.8181
+                                               {'loss': 3.8181, 'grad_norm': 8.426375389099121, 'learning_rate': 9.375000000000001e-06, 'epoch': 1.72}
+ 85%|████████▍ | 22/26 [01:08<00:12,  3.24s/it] 88%|████████▊ | 23/26 [01:10<00:09,  3.11s/it][Training step 23] Training loss: 3.6341
+                                               {'loss': 3.6341, 'grad_norm': 7.953161716461182, 'learning_rate': 7.5e-06, 'epoch': 1.8}
+ 88%|████████▊ | 23/26 [01:10<00:09,  3.11s/it] 92%|█████████▏| 24/26 [01:14<00:06,  3.08s/it][Training step 24] Training loss: 3.4620
+                                               {'loss': 3.462, 'grad_norm': 7.244757175445557, 'learning_rate': 5.625e-06, 'epoch': 1.88}
+ 92%|█████████▏| 24/26 [01:14<00:06,  3.08s/it] 96%|█████████▌| 25/26 [01:16<00:03,  3.00s/it][Training step 25] Training loss: 3.5314
+                                               {'loss': 3.5314, 'grad_norm': 7.1081342697143555, 'learning_rate': 3.75e-06, 'epoch': 1.96}
+ 96%|█████████▌| 25/26 [01:16<00:03,  3.00s/it]100%|██████████| 26/26 [01:18<00:00,  2.52s/it][Training step 26] Training loss: 3.4909
+                                               {'loss': 3.4909, 'grad_norm': 7.293905735015869, 'learning_rate': 1.875e-06, 'epoch': 2.0}
+100%|██████████| 26/26 [01:18<00:00,  2.52s/it]                                               {'train_runtime': 80.0608, 'train_samples_per_second': 2.498, 'train_steps_per_second': 0.325, 'train_loss': 9.123987903961769, 'epoch': 2.0}
+100%|██████████| 26/26 [01:20<00:00,  2.52s/it]100%|██████████| 26/26 [01:20<00:00,  3.08s/it]
+INFO:__main__:Evaluating easy stage...
+  0%|          | 0/20 [00:00<?, ?it/s] 10%|█         | 2/20 [00:00<00:01, 12.10it/s] 20%|██        | 4/20 [00:00<00:02,  7.47it/s] 25%|██▌       | 5/20 [00:00<00:02,  7.00it/s] 30%|███       | 6/20 [00:00<00:02,  6.66it/s] 35%|███▌      | 7/20 [00:01<00:02,  6.48it/s] 40%|████      | 8/20 [00:01<00:01,  6.36it/s] 45%|████▌     | 9/20 [00:01<00:01,  6.20it/s] 50%|█████     | 10/20 [00:01<00:01,  6.17it/s] 55%|█████▌    | 11/20 [00:01<00:01,  6.14it/s] 60%|██████    | 12/20 [00:01<00:01,  5.86it/s] 65%|██████▌   | 13/20 [00:02<00:01,  5.87it/s] 70%|███████   | 14/20 [00:02<00:01,  5.92it/s] 75%|███████▌  | 15/20 [00:02<00:00,  5.96it/s] 80%|████████  | 16/20 [00:02<00:00,  5.92it/s] 85%|████████▌ | 17/20 [00:02<00:00,  5.97it/s] 90%|█████████ | 18/20 [00:02<00:00,  6.00it/s] 95%|█████████▌| 19/20 [00:03<00:00,  5.96it/s]100%|██████████| 20/20 [00:03<00:00,  6.31it/s]100%|██████████| 20/20 [00:03<00:00,  5.84it/s]
+INFO:__main__:Stage easy evaluation metrics:
+{'eval_loss': 3.471670150756836, 'eval_runtime': 3.3708, 'eval_samples_per_second': 5.933, 'eval_steps_per_second': 5.933, 'epoch': 2.0}
+INFO:__main__:Checkpoint and state saved to: /home/hice1/nvasan7/scratch/WALDO/finetune/v2/qwen2_gsv_checkpoints/easy_checkpoint
+INFO:__main__:Starting stage 2/2: medium
+INFO:__main__:Training on 100 samples (medium), evaluating on 20
+INFO:__main__:Loading model weights from checkpoint: /home/hice1/nvasan7/scratch/WALDO/finetune/v2/qwen2_gsv_checkpoints/easy_checkpoint
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:02<00:09,  2.42s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:05<00:07,  2.65s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:08<00:05,  2.73s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:10<00:02,  2.76s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:11<00:00,  1.93s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:11<00:00,  2.26s/it]
+/home/hice1/nvasan7/.conda/envs/DLT-FP-2/lib/python3.10/site-packages/peft/mapping_func.py:73: UserWarning: You are trying to modify a model with PEFT for a second time. If you want to reload the model with a different config, make sure to call `.unload()` before.
+  warnings.warn(
+/home/hice1/nvasan7/.conda/envs/DLT-FP-2/lib/python3.10/site-packages/peft/tuners/tuners_utils.py:196: UserWarning: Already found a `peft_config` attribute in the model. This will lead to having multiple adapters in the model. Make sure to know what you are doing!
+  warnings.warn(
+  0%|          | 0/26 [00:00<?, ?it/s]  4%|▍         | 1/26 [00:02<01:14,  2.97s/it][Training step 1] Training loss: 3.5098
+                                              {'loss': 3.5098, 'grad_norm': 7.07061243057251, 'learning_rate': 0.0, 'epoch': 0.08}
+  4%|▍         | 1/26 [00:02<01:14,  2.97s/it]  8%|▊         | 2/26 [00:05<01:09,  2.90s/it][Training step 2] Training loss: 3.4423
+                                              {'loss': 3.4423, 'grad_norm': 7.44384241104126, 'learning_rate': 3e-06, 'epoch': 0.16}
+  8%|▊         | 2/26 [00:05<01:09,  2.90s/it] 12%|█▏        | 3/26 [00:08<01:05,  2.86s/it][Training step 3] Training loss: 3.4175
+                                              {'loss': 3.4175, 'grad_norm': 6.707735061645508, 'learning_rate': 6e-06, 'epoch': 0.24}
+ 12%|█▏        | 3/26 [00:08<01:05,  2.86s/it] 15%|█▌        | 4/26 [00:11<01:02,  2.84s/it][Training step 4] Training loss: 3.2929
+                                              {'loss': 3.2929, 'grad_norm': 6.876393795013428, 'learning_rate': 9e-06, 'epoch': 0.32}
+ 15%|█▌        | 4/26 [00:11<01:02,  2.84s/it] 19%|█▉        | 5/26 [00:14<00:59,  2.83s/it][Training step 5] Training loss: 3.1036
+                                              {'loss': 3.1036, 'grad_norm': 5.817096710205078, 'learning_rate': 1.2e-05, 'epoch': 0.4}
+ 19%|█▉        | 5/26 [00:14<00:59,  2.83s/it] 23%|██▎       | 6/26 [00:17<00:56,  2.82s/it][Training step 6] Training loss: 2.8914
+                                              {'loss': 2.8914, 'grad_norm': 5.761074066162109, 'learning_rate': 1.5e-05, 'epoch': 0.48}
+ 23%|██▎       | 6/26 [00:17<00:56,  2.82s/it] 27%|██▋       | 7/26 [00:19<00:53,  2.82s/it][Training step 7] Training loss: 2.7502
+                                              {'loss': 2.7502, 'grad_norm': 5.205861568450928, 'learning_rate': 1.8e-05, 'epoch': 0.56}
+ 27%|██▋       | 7/26 [00:19<00:53,  2.82s/it] 31%|███       | 8/26 [00:22<00:50,  2.81s/it][Training step 8] Training loss: 2.7393
+                                              {'loss': 2.7393, 'grad_norm': 5.0307159423828125, 'learning_rate': 2.1e-05, 'epoch': 0.64}
+ 31%|███       | 8/26 [00:22<00:50,  2.81s/it] 35%|███▍      | 9/26 [00:25<00:47,  2.81s/it][Training step 9] Training loss: 2.5302
+                                              {'loss': 2.5302, 'grad_norm': 4.495840549468994, 'learning_rate': 2.4e-05, 'epoch': 0.72}
+ 35%|███▍      | 9/26 [00:25<00:47,  2.81s/it]INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 10 - Prediction Sample (eval_idx=0) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (38.508509, 39.810193)
+INFO:callbacks:Predicted: (35.0682, -7.4194)
+INFO:callbacks:Distance:  4177.18 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 10 - Prediction Sample (eval_idx=1) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (9.143402, -0.571054)
+INFO:callbacks:Predicted: (29.5000, -98.4000)
+INFO:callbacks:Distance:  10254.81 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 10 - Prediction Sample (eval_idx=2) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (20.743615, -88.680211)
+INFO:callbacks:Predicted: (28.5617, -80.5793)
+INFO:callbacks:Distance:  1193.35 km
+INFO:callbacks:======================================================================
+
+ 38%|███▊      | 10/26 [00:31<00:59,  3.70s/it][Training step 10] Training loss: 2.6061
+                                               {'loss': 2.6061, 'grad_norm': 4.8416571617126465, 'learning_rate': 2.7000000000000002e-05, 'epoch': 0.8}
+ 38%|███▊      | 10/26 [00:31<00:59,  3.70s/it] 42%|████▏     | 11/26 [00:33<00:51,  3.42s/it][Training step 11] Training loss: 2.3866
+                                               {'loss': 2.3866, 'grad_norm': 3.804658889770508, 'learning_rate': 3e-05, 'epoch': 0.88}
+ 42%|████▏     | 11/26 [00:33<00:51,  3.42s/it] 46%|████▌     | 12/26 [00:36<00:45,  3.23s/it][Training step 12] Training loss: 2.2725
+                                               {'loss': 2.2725, 'grad_norm': 3.7181761264801025, 'learning_rate': 2.8125e-05, 'epoch': 0.96}
+ 46%|████▌     | 12/26 [00:36<00:45,  3.23s/it] 50%|█████     | 13/26 [00:38<00:34,  2.67s/it][Training step 13] Training loss: 2.1009
+                                               {'loss': 2.1009, 'grad_norm': 4.163273334503174, 'learning_rate': 2.625e-05, 'epoch': 1.0}
+ 50%|█████     | 13/26 [00:38<00:34,  2.67s/it] 54%|█████▍    | 14/26 [00:43<00:40,  3.35s/it][Training step 14] Training loss: 2.0065
+                                               {'loss': 2.0065, 'grad_norm': 2.8036067485809326, 'learning_rate': 2.4375e-05, 'epoch': 1.08}
+ 54%|█████▍    | 14/26 [00:43<00:40,  3.35s/it] 58%|█████▊    | 15/26 [00:45<00:35,  3.19s/it][Training step 15] Training loss: 2.1822
+                                               {'loss': 2.1822, 'grad_norm': 3.180574893951416, 'learning_rate': 2.25e-05, 'epoch': 1.16}
+ 58%|█████▊    | 15/26 [00:45<00:35,  3.19s/it] 62%|██████▏   | 16/26 [00:48<00:30,  3.07s/it][Training step 16] Training loss: 2.1591
+                                               {'loss': 2.1591, 'grad_norm': 2.76116943359375, 'learning_rate': 2.0625e-05, 'epoch': 1.24}
+ 62%|██████▏   | 16/26 [00:48<00:30,  3.07s/it] 65%|██████▌   | 17/26 [00:51<00:26,  2.99s/it][Training step 17] Training loss: 2.2364
+                                               {'loss': 2.2364, 'grad_norm': 3.5063161849975586, 'learning_rate': 1.8750000000000002e-05, 'epoch': 1.32}
+ 65%|██████▌   | 17/26 [00:51<00:26,  2.99s/it] 69%|██████▉   | 18/26 [00:54<00:23,  2.94s/it][Training step 18] Training loss: 1.9841
+                                               {'loss': 1.9841, 'grad_norm': 2.707784652709961, 'learning_rate': 1.6875e-05, 'epoch': 1.4}
+ 69%|██████▉   | 18/26 [00:54<00:23,  2.94s/it] 73%|███████▎  | 19/26 [00:57<00:20,  2.93s/it][Training step 19] Training loss: 2.1782
+                                               {'loss': 2.1782, 'grad_norm': 2.999796152114868, 'learning_rate': 1.5e-05, 'epoch': 1.48}
+ 73%|███████▎  | 19/26 [00:57<00:20,  2.93s/it]INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 20 - Prediction Sample (eval_idx=0) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (38.508509, 39.810193)
+INFO:callbacks:Predicted: (35.0672, -7.4189)
+INFO:callbacks:Distance:  4177.17 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 20 - Prediction Sample (eval_idx=1) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (9.143402, -0.571054)
+INFO:callbacks:Predicted: (29.5000, -98.4000)
+INFO:callbacks:Distance:  10254.81 km
+INFO:callbacks:======================================================================
+
+INFO:callbacks:
+======================================================================
+INFO:callbacks:Step 20 - Prediction Sample (eval_idx=2) - easy
+INFO:callbacks:======================================================================
+INFO:callbacks:Expected:  (20.743615, -88.680211)
+INFO:callbacks:Predicted: (28.5617, -80.5793)
+INFO:callbacks:Distance:  1193.35 km
+INFO:callbacks:======================================================================
+
+ 77%|███████▋  | 20/26 [01:02<00:22,  3.75s/it][Training step 20] Training loss: 1.9240
+                                               {'loss': 1.924, 'grad_norm': 2.566615104675293, 'learning_rate': 1.3125e-05, 'epoch': 1.56}
+ 77%|███████▋  | 20/26 [01:02<00:22,  3.75s/it] 81%|████████  | 21/26 [01:05<00:17,  3.46s/it][Training step 21] Training loss: 2.0553
+                                               {'loss': 2.0553, 'grad_norm': 2.3267569541931152, 'learning_rate': 1.125e-05, 'epoch': 1.64}
+ 81%|████████  | 21/26 [01:05<00:17,  3.46s/it] 85%|████████▍ | 22/26 [01:08<00:13,  3.27s/it][Training step 22] Training loss: 2.0835
+                                               {'loss': 2.0835, 'grad_norm': 2.324004650115967, 'learning_rate': 9.375000000000001e-06, 'epoch': 1.72}
+ 85%|████████▍ | 22/26 [01:08<00:13,  3.27s/it] 88%|████████▊ | 23/26 [01:11<00:09,  3.13s/it][Training step 23] Training loss: 2.0127
+                                               {'loss': 2.0127, 'grad_norm': 2.6614959239959717, 'learning_rate': 7.5e-06, 'epoch': 1.8}
+ 88%|████████▊ | 23/26 [01:11<00:09,  3.13s/it] 92%|█████████▏| 24/26 [01:14<00:06,  3.03s/it][Training step 24] Training loss: 1.9437
+                                               {'loss': 1.9437, 'grad_norm': 2.926847457885742, 'learning_rate': 5.625e-06, 'epoch': 1.88}
+ 92%|█████████▏| 24/26 [01:14<00:06,  3.03s/it] 96%|█████████▌| 25/26 [01:16<00:02,  2.96s/it][Training step 25] Training loss: 2.1639
+                                               {'loss': 2.1639, 'grad_norm': 2.9057693481445312, 'learning_rate': 3.75e-06, 'epoch': 1.96}
+ 96%|█████████▌| 25/26 [01:16<00:02,  2.96s/it]100%|██████████| 26/26 [01:18<00:00,  2.49s/it][Training step 26] Training loss: 2.0017
+                                               {'loss': 2.0017, 'grad_norm': 4.111964225769043, 'learning_rate': 1.875e-06, 'epoch': 2.0}
+100%|██████████| 26/26 [01:18<00:00,  2.49s/it]                                               {'train_runtime': 80.3158, 'train_samples_per_second': 2.49, 'train_steps_per_second': 0.324, 'train_loss': 2.460556676754585, 'epoch': 2.0}
+100%|██████████| 26/26 [01:20<00:00,  2.49s/it]100%|██████████| 26/26 [01:20<00:00,  3.09s/it]
+INFO:__main__:Evaluating medium stage...
+  0%|          | 0/20 [00:00<?, ?it/s] 10%|█         | 2/20 [00:00<00:01, 12.02it/s] 20%|██        | 4/20 [00:00<00:02,  7.58it/s] 25%|██▌       | 5/20 [00:00<00:02,  7.04it/s] 30%|███       | 6/20 [00:00<00:02,  6.70it/s] 35%|███▌      | 7/20 [00:00<00:02,  6.48it/s] 40%|████      | 8/20 [00:01<00:01,  6.34it/s] 45%|████▌     | 9/20 [00:01<00:01,  6.24it/s] 50%|█████     | 10/20 [00:01<00:01,  6.18it/s] 55%|█████▌    | 11/20 [00:01<00:01,  6.14it/s] 60%|██████    | 12/20 [00:01<00:01,  6.11it/s] 65%|██████▌   | 13/20 [00:01<00:01,  6.08it/s] 70%|███████   | 14/20 [00:02<00:00,  6.07it/s] 75%|███████▌  | 15/20 [00:02<00:00,  6.06it/s] 80%|████████  | 16/20 [00:02<00:00,  6.05it/s] 85%|████████▌ | 17/20 [00:02<00:00,  6.05it/s] 90%|█████████ | 18/20 [00:02<00:00,  6.05it/s] 95%|█████████▌| 19/20 [00:02<00:00,  6.04it/s]100%|██████████| 20/20 [00:03<00:00,  6.38it/s]100%|██████████| 20/20 [00:03<00:00,  5.88it/s]
+INFO:__main__:Stage medium evaluation metrics:
+{'eval_loss': 15.110694885253906, 'eval_model_preparation_time': 0.0076, 'eval_runtime': 3.3345, 'eval_samples_per_second': 5.998, 'eval_steps_per_second': 5.998, 'epoch': 2.0}
+INFO:__main__:Checkpoint and state saved to: /home/hice1/nvasan7/scratch/WALDO/finetune/v2/qwen2_gsv_checkpoints/medium_checkpoint
+INFO:__main__:Training complete.
+INFO:__main__:Model saved to /home/hice1/nvasan7/scratch/WALDO/finetune/v2/qwen2_gsv_checkpoints/final_model
