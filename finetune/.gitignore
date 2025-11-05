@@ -1,0 +1,3 @@
+# Ignore only these subfolders inside finetune/
+v2/qwen2_gsv_checkpoints/
+
