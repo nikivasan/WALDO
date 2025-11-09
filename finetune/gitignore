@@ -1,3 +1,0 @@
-# Ignore only these subfolders inside finetune/
-finetune/logs/
-finetune/run/
