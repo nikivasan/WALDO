@@ -3,10 +3,10 @@ import os
 # ============================================================================
 # Paths
 # ============================================================================
-MODEL_ID = "Qwen/Qwen2.5-VL-7B-Instruct"
+MODEL_ID = "Qwen/Qwen3-VL-8B-Instruct"
 CSV_PATH = "/home/hice1/nvasan7/scratch/WALDO/datasets/gsv-csv/gsv_30k_balanced.csv"
 IMAGE_DIR = "/home/hice1/nvasan7/scratch/WALDO/datasets/gsv-img"
-SAVE_DIR = "/home/hice1/nvasan7/scratch/WALDO/finetune/v2/qwen2_gsv_checkpoints"
+SAVE_DIR = "/home/hice1/nvasan7/scratch/WALDO/finetune/v2/qwen3_gsv_checkpoints"
 HOME_DIR = "/home/hice1/nvasan7/scratch/WALDO/finetune/v2"
 
 # Ensure directories exist
@@ -28,7 +28,7 @@ TEST_MODE = False
 if TEST_MODE:
     TRAIN_SAMPLES = 100
     EVAL_SAMPLES = 20
-    NUM_EPOCHS = 2
+    NUM_EPOCHS = 1
     DIFFICULTY_LEVELS = ["easy", "medium"]
     BATCH_SIZE_TRAIN = 1
     BATCH_SIZE_EVAL = 1
@@ -73,7 +73,7 @@ LORA_TARGET_MODULES = [
 # Training hyperparameters
 LEARNING_RATE = 3e-5
 WARMUP_STEPS = 100 if not TEST_MODE else 10
-MAX_NEW_TOKENS = 30  # For generation during evaluation
+MAX_NEW_TOKENS = 30  
 
 # ============================================================================
 # Loss Function
@@ -98,5 +98,5 @@ GRADIENT_CHECKPOINTING = False
 # ============================================================================
 # Evaluation Configuration
 # ============================================================================
-EVAL_BATCH_SIZE_GENERATION = 8  # Batch size for generating predictions during eval
+EVAL_BATCH_SIZE_GENERATION = 8  
 DISTANCE_THRESHOLDS = [1, 25, 200, 750, 2500]  # km thresholds for accuracy metrics

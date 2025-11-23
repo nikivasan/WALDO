@@ -280,9 +280,7 @@ for i, level in enumerate(difficulty_levels):
             device_map=device_map,
             dtype=torch.bfloat16 if USE_BF16 else torch.float32,
         )
-        if isinstance(model, PeftModel):
-            model = model.base_model
-        model = get_peft_model(model, peft_cfg)
+
         if GRADIENT_CHECKPOINTING:
             model.gradient_checkpointing_enable()
         trainer.model = model
@@ -300,20 +298,8 @@ for i, level in enumerate(difficulty_levels):
 
     # Reset num_train_epochs just in case
     trainer.args.num_train_epochs = NUM_EPOCHS
-
     trainer.train()
     
-    # Train from checkpoint (optionally)
-    # resume_from = checkpoint_path if checkpoint_path is not None else None
-    # if resume_from:
-    #     logger.info(f"Resuming from checkpoint in {resume_from}")
-    
-    # trainer.train(resume_from_checkpoint=resume_from)
-
-    # # Reset counters
-    # trainer.state.epoch = 0
-    # trainer.state.global_step = 0
-    # trainer.state.log_history = []
 
     # Manual evaluation at stage boundary
     logger.info(f"Evaluating {level} stage...")
@@ -343,155 +329,3 @@ if dist.is_initialized():
 
 
 
-
-###########################################################################
-# # Rewritten Curriculum Training Loop (Trainer recreated per stage)
-# logger.info(f"Starting fine-tuning at {datetime.now()}")
-
-# difficulty_levels = DIFFICULTY_LEVELS
-# train_dfs = {l: train_df[train_df["locatability_value"] == l] for l in difficulty_levels}
-# eval_dfs = {l: eval_df[eval_df["locatability_value"] == l] for l in difficulty_levels}
-
-# checkpoint_path = None
-# model_path = None  # First stage uses base `model`, later stages reload from this path
-
-# for i, level in enumerate(difficulty_levels):
-#     logger.info(f"Starting stage {i+1}/{len(difficulty_levels)}: {level}")
-
-#     # Get current train and cumulative eval
-#     curr_train_df = train_dfs[level].reset_index(drop=True)
-#     cumulative_eval_df = pd.concat([eval_dfs[l] for l in difficulty_levels[:i+1]]).reset_index(drop=True)
-
-#     if TEST_MODE:
-#         curr_train_df = curr_train_df.head(TRAIN_SAMPLES)
-#         cumulative_eval_df = cumulative_eval_df.head(EVAL_SAMPLES)
-
-#     # Prepare datasets
-#     curr_train = GeoCoordTextDataset(curr_train_df, processor)
-#     curr_eval = GeoCoordTextDataset(cumulative_eval_df, processor)
-
-#     logger.info(f"Training on {len(curr_train)} samples ({level}), evaluating on {len(curr_eval)}")
-
-#     torch.cuda.empty_cache()
-#     gc.collect()
-
-#     resume_from = checkpoint_path if checkpoint_path is not None else None
-#     if resume_from:
-#         logger.info(f"Resuming from checkpoint in {resume_from}")
-
-#     trainer.train(resume_from_checkpoint=resume_from)
-
-#     logger.info(f"Evaluating {level} stage...")
-#     metrics = trainer.evaluate()
-#     logger.info(f"Stage {level} evaluation metrics:\n{metrics}")
-
-#     checkpoint_path = os.path.join(SAVE_DIR, f"{level}_checkpoint")
-#     os.makedirs(checkpoint_path, exist_ok=True)
-#     trainer.save_model(checkpoint_path)
-#     trainer.state.save_to_json(os.path.join(checkpoint_path, "trainer_state.json"))
-#     logger.info(f"Checkpoint and state saved to: {checkpoint_path}") 
-
-#     trainer.state.epoch = 0
-#     trainer.state.global_step = 0
-#     trainer.state.log_history = []
-
-
-    # trainer_class = Trainer
-    # trainer_kwargs = dict(
-    #         model=model,
-    #         args=args,
-    #         train_dataset=curr_train,
-    #         eval_dataset=curr_eval,
-    #         data_collator=collator,
-    #         processing_class=processor,
-    #         callbacks=[
-    #         TrainingLossPrinterCallback(),
-    #         DebugCallback(eval_df, processor, freq=DEBUG_CALLBACK_FREQ),
-    #         MemoryClearCallback()
-    #         ],
-    #         )
-    
-    # if HAVERSINE_WEIGHTED:
-    #     trainer_class = HaversineWeightedTrainer
-    #     trainer_kwargs.update({
-    #     "temperature": TEMPERATURE,
-    #     "base_weight": BASE_WEIGHT,
-    #     "alpha": ALPHA
-    #     })
-    # elif WEIGHTED_HAVERSINE:
-    #     trainer_class = WeightedTokenLossTrainer
-
-    # trainer = trainer_class(**trainer_kwargs)
-    
-    # # Load model
-    # if i == 0:
-    #     stage_model = model
-    # else:
-    #     stage_model = AutoModelForImageTextToText.from_pretrained(
-    #         model_path,
-    #         quantization_config=bnb_cfg,
-    #         device_map=device_map,
-    #         dtype=torch.bfloat16 if USE_BF16 else torch.float32,
-    #     )
-    #     stage_model = get_peft_model(stage_model, peft_cfg)
-    #     if GRADIENT_CHECKPOINTING:
-    #         stage_model.gradient_checkpointing_enable()
-
-    # # Update training arguments
-    # stage_args = TrainingArguments(
-    #     output_dir=os.path.join(SAVE_DIR, f"{level}_checkpoint"),
-    #     num_train_epochs=NUM_EPOCHS,
-    #     warmup_steps=WARMUP_STEPS,
-    #     per_device_train_batch_size=BATCH_SIZE_TRAIN,
-    #     per_device_eval_batch_size=BATCH_SIZE_EVAL,
-    #     gradient_accumulation_steps=GRADIENT_ACCUMULATION_STEPS,
-    #     learning_rate=LEARNING_RATE,
-    #     bf16=USE_BF16,
-    #     logging_steps=LOGGING_STEPS,
-    #     ddp_find_unused_parameters=False,
-    #     remove_unused_columns=False,
-    #     report_to=REPORT_TO,
-    #     gradient_checkpointing=GRADIENT_CHECKPOINTING,
-    #     save_strategy=SAVE_STRATEGY,
-    #     save_total_limit=SAVE_TOTAL_LIMIT,
-    #     push_to_hub=False,  # Don't re-push every stage
-    # )
-
-    # # Create new Trainer instance per stage
-    # TrainerClass = Trainer
-    # if HAVERSINE_WEIGHTED:
-    #     TrainerClass = HaversineWeightedTrainer
-    # elif WEIGHTED_HAVERSINE:
-    #     TrainerClass = WeightedTokenLossTrainer
-
-    # stage_trainer = TrainerClass(
-    #     model=stage_model,
-    #     args=stage_args,
-    #     train_dataset=curr_train,
-    #     eval_dataset=curr_eval,
-    #     data_collator=collator,
-    #     processing_class=processor,
-    #     callbacks=[
-    #         TrainingLossPrinterCallback(),
-    #         DebugCallback(eval_df, processor, freq=DEBUG_CALLBACK_FREQ),
-    #         MemoryClearCallback(),
-    #     ]
-    #     # temperature=TEMPERATURE if HAVERSINE_WEIGHTED else None,
-    #     # base_weight=BASE_WEIGHT if HAVERSINE_WEIGHTED else None,
-    #     # alpha=ALPHA if HAVERSINE_WEIGHTED else None,
-    # )
-
-    # # Train & Evaluate
-    # stage_trainer.train()
-    # logger.info(f"Evaluating {level} stage...")
-    # metrics = stage_trainer.evaluate()
-    # logger.info(f"Stage {level} evaluation metrics:\n{metrics}")
-
-    # # Save model for next stage
-    # checkpoint_path = stage_args.output_dir
-    # os.makedirs(checkpoint_path, exist_ok=True)
-    # stage_trainer.save_model(checkpoint_path)
-    # stage_trainer.state.save_to_json(os.path.join(checkpoint_path, "trainer_state.json"))
-    # logger.info(f"Checkpoint and state saved to: {checkpoint_path}")
-
-    # model_path = checkpoint_path  # For next stage
