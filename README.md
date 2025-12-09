@@ -1,6 +1,6 @@
 # Where's Waldo
 
-By Niki Vasan  
+By Niki Vasan, William Stevens, Ethan Haarer  
 *(Vision-Language Models • Geolocation • Fine-tuning + RAG)*
 
 ---
